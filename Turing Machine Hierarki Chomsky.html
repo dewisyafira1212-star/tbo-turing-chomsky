@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turing Machine &amp; Hierarki Chomsky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F5F5F0;
+      --bg-card: #FFFFFF;
+      --teal-dark: #0F292F;
+      --teal-mid: #1A434E;
+      --teal-accent: #0F4C5C;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --amber: #D97706;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --border-subtle: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* FLOATING TOP NAVBAR */
+    .top-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(94%, 980px);
+      background: rgba(15, 41, 47, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(15, 41, 47, 0.22);
+    }
+
+    .nav-brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #FFFFFF;
+      padding-left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-brand .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .nav-links {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Pil hijau meluncur mulus */
+    .nav-pill-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-hover) 100%);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease;
+    }
+
+    .nav-links a {
+      position: relative;
+      z-index: 1;
+      text-decoration: none;
+      color: #CBD5E1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: color 0.35s ease, transform 0.25s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-links a:hover {
+      color: #FFFFFF;
+    }
+
+    .nav-links a:active {
+      transform: scale(0.94);
+    }
+
+    .nav-links a.active {
+      color: #FFFFFF;
+    }
+
+    /* FULL-SCREEN HERO SECTION */
+    header.hero {
+      min-height: 92vh;
+      background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.18), transparent 45%),
+                  linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-mid) 100%);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 110px 24px 70px;
+      position: relative;
+      border-bottom: 4px solid var(--emerald);
+    }
+
+    header.hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      max-width: 820px;
+      margin-bottom: 20px;
+      color: #FFFFFF;
+    }
+
+    header.hero .subtitle {
+      max-width: 620px;
+      color: #CBD5E1;
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    .author-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #E2E8F0;
+    }
+
+    .author-badge strong {
+      color: #6EE7B7;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #94A3B8;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--emerald), transparent);
+    }
+
+    /* Word-split animasi judul mulus */
+    .word-wrap {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 5px;
+      margin-right: 0.26em;
+    }
+    .word-inner {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(105%);
+      filter: blur(5px);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .is-visible .word-inner {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* MAIN EDITORIAL CONTAINER */
+    .wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 24px 80px;
+    }
+
+    /* SPLIT SECTION: JUDUL STICKY KIRI + BENTO KONTEN KANAN */
+    .split-section {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 44px;
+      align-items: start;
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      scroll-margin-top: 84px;
+    }
+
+    .split-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-sidebar {
+      position: sticky;
+      top: 96px;
+    }
+
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal-accent);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .is-visible .num-pill {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-sidebar h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--teal-dark);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .section-sidebar .side-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .is-visible .side-desc {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* BENTO CARDS */
+    .bento-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bento-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .m-card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 26px 28px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 6px 24px -4px rgba(15, 41, 47, 0.06);
+      opacity: 0;
+      transform: translateY(34px) scale(0.97);
+      filter: blur(4px);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.4s ease;
+    }
+
+    .is-visible .m-card,
+    .m-card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .is-visible .m-card:hover {
+      transform: translateY(-6px) scale(1.012);
+      box-shadow: 0 20px 40px -8px rgba(15, 76, 92, 0.16);
+    }
+
+    .m-card.accent-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, #ECFDF5 100%);
+      border: 1.5px solid #6EE7B7;
+    }
+
+    .m-card h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--teal-accent);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .m-card p {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 0;
+    }
+
+    .m-card p + p {
+      margin-top: 12px;
+    }
+
+    /* DARK CODE FORMULA BLOCK */
+    .code-formula {
+      background: #0F172A;
+      color: #38BDF8;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 1.05rem;
+      padding: 18px 22px;
+      border-radius: 12px;
+      margin-top: 14px;
+      border-left: 4px solid var(--emerald);
+      overflow-x: auto;
+      letter-spacing: 0.02em;
+    }
+
+    .code-formula span {
+      color: #94A3B8;
+      font-size: 0.82rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    code.inline {
+      background: #F1F5F9;
+      color: var(--teal-accent);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+
+    /* STEP NUMBER INSIDE BENTO */
+    .step-badge {
+      display: inline-block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--emerald-hover);
+      background: #D1FAE5;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    th, td {
+      padding: 15px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      background-color: var(--teal-accent);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) { background-color: #F8FAFC; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* TOPIC TAG */
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal-accent);
+      background: #E2E8F0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .m-card.accent-card .topic-tag {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    /* VIDEO BANNER SECTION */
+    .video-banner {
+      margin-top: 32px;
+      background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-mid) 100%);
+      border-radius: 24px;
+      padding: 54px 32px;
+      text-align: center;
+      color: #FFFFFF;
+      border: 2px solid var(--emerald);
+      box-shadow: 0 20px 45px -10px rgba(15, 41, 47, 0.25);
+      scroll-margin-top: 90px;
+    }
+
+    .video-banner.is-visible:hover {
+      transform: translateY(-4px) scale(1.005);
+      box-shadow: 0 26px 52px -10px rgba(15, 41, 47, 0.32);
+    }
+
+    .video-banner h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+
+    .video-banner p {
+      max-width: 600px;
+      margin: 0 auto 26px;
+      color: #CBD5E1;
+      font-size: 0.98rem;
+    }
+
+    .btn-video {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 15px 32px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .btn-video:hover {
+      background: var(--emerald-hover);
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-video:active {
+      transform: scale(0.96);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 0 20px 44px;
+    }
+
+    @media (max-width: 860px) {
+      .split-section {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .section-sidebar {
+        position: static;
+      }
+      .bento-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-brand { display: none; }
+      .top-nav { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING NAVBAR -->
+  <nav class="top-nav">
+    <div class="nav-brand"><span class="dot"></span> TBO &bull; Turing &amp; Chomsky</div>
+    <div class="nav-links" id="navLinks">
+      <div class="nav-pill-bg" id="navPillBg"></div>
+      <a href="#definisi">Definisi</a>
+      <a href="#cara-kerja">Cara Kerja</a>
+      <a href="#decidable">Decidable</a>
+      <a href="#turing-test">Turing Test</a>
+      <a href="#chomsky">4 Topik</a>
+      <a href="#video">Video</a>
+    </div>
+  </nav>
+
+  <!-- FULL-SCREEN HERO -->
+  <header class="hero reveal-block is-visible">
+    <h1 class="split-title">Turing Machine &amp; Hierarki Chomsky</h1>
+    <p class="subtitle">Eksplorasi model komputasi matematis fundamental, batas kemampuan algoritma komputer, serta tingkatan tata bahasa formal.</p>
+    <div class="author-badge">
+      Disusun oleh: <strong>Dewi Syafira Al Mukni</strong> &bull; NIM: <strong>D121251106</strong>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll ke bawah</span>
+      <div class="scroll-line"></div>
+    </div>
+  </header>
+
+  <main class="wrapper">
+
+    <!-- 1. DEFINISI & PERAN DI IT -->
+    <section id="definisi" class="split-section reveal-block">
+      <aside class="section-sidebar">
+        <span class="num-pill">Bagian 01</span>
+        <h2 class="split-title">Apa itu Turing Machine &amp; Perannya di IT?</h2>
+        <p class="side-desc">Fondasi teoretis yang melahirkan arsitektur prosesor modern dan batasan komputasi.</p>
+      </aside>
+
+      <div class="bento-stack">
+        <div class="m-card" style="transition-delay: 0.08s;">
+          <h3>Definisi Formal 7-Tuple</h3>
+          <p>
+            <strong>Turing Machine (Mesin Turing)</strong> adalah model komputasi matematis abstrak yang diperkenalkan oleh <strong>Alan Turing</strong> pada tahun 1936. Mesin ini memanipulasi simbol pada seutas pita (<em>tape</em>) tak terbatas berdasarkan sekumpulan aturan transisi tertentu:
+          </p>
+          <div class="code-formula">
+            <span>// Definisi Formal 7-Tuple Turing Machine</span>
+            M = (Q, &Sigma;, &Gamma;, &delta;, q<sub>0</sub>, q<sub>accept</sub>, q<sub>reject</sub>)
+          </div>
+        </div>
+
+        <div class="bento-grid-2">
+          <div class="m-card" style="transition-delay: 0.18s;">
+            <span class="step-badge">01 &bull; Arsitektur</span>
+            <h3>Cetak Biru Komputer Modern</h3>
+            <p>Konsep menyimpan program dan data di dalam memori yang sama menjadi dasar bagi <em>Arsitektur Von Neumann</em> pada prosesor komputer dan smartphone saat ini.</p>
+          </div>
+          <div class="m-card" style="transition-delay: 0.28s;">
+            <span class="step-badge">02 &bull; Bahasa Pemrograman</span>
+            <h3>Church-Turing Thesis</h3>
+            <p>Bahasa pemrograman modern (seperti Python, C, Java) disebut <em>Turing-Complete</em> karena mampu mensimulasikan seluruh kerja Mesin Turing.</p>
+          </div>
+        </div>
+
+        <div class="m-card accent-card" style="transition-delay: 0.36s;">
+          <span class="step-badge">03 &bull; Batas Komputasi</span>
+          <h3>Solvable vs Unsolvable Problems</h3>
+          <p>Membuktikan masalah mana yang dapat diselesaikan secara algoritmik oleh komputer (<em>solvable</em>) dan mana yang mustahil diselesaikan (<em>unsolvable</em>), seperti <em>Halting Problem</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CARA KERJA -->
+    <section id="cara-kerja" class="split-section reveal-block">
+      <aside class="section-sidebar">
+        <span class="num-pill">Bagian 02</span>
+        <h2 class="split-title">Bagaimana Cara Kerja Turing Machine?</h2>
+        <p class="side-desc">Empat komponen utama yang bekerja dalam siklus baca, tulis, dan geser.</p>
+      </aside>
+
+      <div class="bento-stack">
+        <div class="bento-grid-2">
+          <div class="m-card" style="transition-delay: 0.08s;">
+            <span class="step-badge">Komponen 1</span>
+            <h3>Pita Memori (Infinite Tape)</h3>
+            <p>Deretan sel tak terbatas yang memuat string input serta simbol kosong (<em>blank</em>, &sqcup;) di sisa selnya.</p>
+          </div>
+          <div class="m-card" style="transition-delay: 0.18s;">
+            <span class="step-badge">Komponen 2</span>
+            <h3>Kepala Baca/Tulis (Head)</h3>
+            <p>Menunjuk satu sel aktif, membaca simbol di dalamnya, menimpanya dengan simbol baru, lalu bergeser ke kiri (<code class="inline">L</code>) atau kanan (<code class="inline">R</code>).</p>
+          </div>
+          <div class="m-card" style="transition-delay: 0.26s;">
+            <span class="step-badge">Komponen 3</span>
+            <h3>State Register</h3>
+            <p>Menyimpan status kondisi mesin saat ini, dimulai dari kondisi awal (<code class="inline">q<sub>0</sub></code>) hingga kondisi akhir.</p>
+          </div>
+          <div class="m-card" style="transition-delay: 0.34s;">
+            <span class="step-badge">Komponen 4</span>
+            <h3>Fungsi Transisi (&delta;)</h3>
+            <p>Aturan penentu langkah berikutnya: <code class="inline">(state, simbol) &rarr; (state baru, tulis, L/R)</code>.</p>
+          </div>
+        </div>
+
+        <div class="m-card" style="transition-delay: 0.42s;">
+          <h3>Siklus Berhenti (Halting)</h3>
+          <p>Siklus ini terus berulang hingga mesin berhenti di <code class="inline">q<sub>accept</sub></code> (input diterima), <code class="inline">q<sub>reject</sub></code> (input ditolak), atau terus berjalan tanpa henti (<em>infinite loop</em>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DECIDABLE VS RECOGNIZABLE -->
+    <section id="decidable" class="split-section reveal-block">
+      <aside class="section-sidebar">
+        <span class="num-pill">Bagian 03</span>
+        <h2 class="split-title">Perbedaan Output: Decidable vs Recognizable</h2>
+        <p class="side-desc">Perbandingan kepastian berhenti (halting) saat menerima maupun menolak string input.</p>
+      </aside>
+
+      <div class="bento-stack">
+        <div class="m-card" style="padding: 0; overflow: hidden; transition-delay: 0.12s;">
+          <div class="table-wrap" style="border: none; border-radius: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aspek Perbandingan</th>
+                  <th>Turing-Decidable (Recursive)</th>
+                  <th>Turing-Recognizable (Recursively Enumerable)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Saat String Diterima</strong></td>
+                  <td>Mesin berhenti (<em>halt</em>) di state <code class="inline">q<sub>accept</sub></code>.</td>
+                  <td>Mesin berhenti (<em>halt</em>) di state <code class="inline">q<sub>accept</sub></code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Saat String Ditolak</strong></td>
+                  <td>Mesin <strong>dijamin selalu berhenti</strong> di <code class="inline">q<sub>reject</sub></code>.</td>
+                  <td>Bisa berhenti di <code class="inline">q<sub>reject</sub></code>, <strong>atau terjebak infinite loop</strong> selamanya.</td>
+                </tr>
+                <tr>
+                  <td><strong>Kepastian Hasil</strong></td>
+                  <td>Selalu memberikan jawaban pasti ("Ya" atau "Tidak").</td>
+                  <td>Hanya pasti berhenti apabila jawabannya "Ya".</td>
+                </tr>
+                <tr>
+                  <td><strong>Contoh Bahasa</strong></td>
+                  <td>Pengecekan bilangan prima, bahasa <code class="inline">0<sup>n</sup>1<sup>n</sup></code>.</td>
+                  <td><em>The Halting Problem</em> (mengecek apakah suatu program berhenti atau looping).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TURING TEST -->
+    <section id="turing-test" class="split-section reveal-block">
+      <aside class="section-sidebar">
+        <span class="num-pill">Bagian 04</span>
+        <h2 class="split-title">Apa itu Turing Test?</h2>
+        <p class="side-desc">Tolok ukur klasik kecerdasan buatan yang diperkenalkan Alan Turing pada tahun 1950.</p>
+      </aside>
+
+      <div class="bento-stack">
+        <div class="m-card" style="transition-delay: 0.08s;">
+          <h3>The Imitation Game (1950)</h3>
+          <p>
+            <strong>Turing Test</strong> adalah metode pengujian kecerdasan buatan (<em>Artificial Intelligence</em>) yang diusulkan Alan Turing dalam makalah <em>"Computing Machinery and Intelligence"</em>.
+          </p>
+        </div>
+
+        <div class="bento-grid-2">
+          <div class="m-card" style="transition-delay: 0.18s;">
+            <span class="step-badge">Mekanisme</span>
+            <h3>Pengujian Tanya Jawab Teks</h3>
+            <p>Seorang penguji manusia (<em>Interrogator</em>) berkomunikasi secara tertulis dengan dua responden tersembunyi: satu manusia dan satu komputer (AI).</p>
+          </div>
+          <div class="m-card" style="transition-delay: 0.28s;">
+            <span class="step-badge">Kriteria Lulus</span>
+            <h3>Meniru Penalaran Manusia</h3>
+            <p>Jika penguji tidak mampu membedakan mana jawaban komputer dan manusia, komputer dinyatakan lolos—menjadi fondasi <em>Natural Language Processing (NLP)</em>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RINGKASAN 4 TOPIK HIERARKI CHOMSKY -->
+    <section id="chomsky" class="split-section reveal-block">
+      <aside class="section-sidebar">
+        <span class="num-pill">Bagian 05</span>
+        <h2 class="split-title">Ringkasan 4 Topik Hierarki Chomsky</h2>
+        <p class="side-desc">Tingkatan tata bahasa formal beserta mesin pengenalnya dalam pembagian kelas.</p>
+      </aside>
+
+      <div class="bento-grid-2">
+        <div class="m-card" style="transition-delay: 0.08s;">
+          <span class="topic-tag">Topik 1 &bull; Type-1</span>
+          <h3>Context-Sensitive Grammar</h3>
+          <p>Aturan produksi <code class="inline">&alpha;A&beta; &rarr; &alpha;&gamma;&beta;</code> dengan panjang hasil minimal sama dengan sebelumnya. Dikenali oleh <em>Linear Bounded Automaton (LBA)</em>.</p>
+        </div>
+        <div class="m-card" style="transition-delay: 0.18s;">
+          <span class="topic-tag">Topik 2 &bull; Type-0</span>
+          <h3>Unrestricted Grammar</h3>
+          <p>Tata bahasa paling bebas tanpa pembatasan panjang ruas kiri maupun kanan (<code class="inline">&alpha; &rarr; &beta;</code>). Kekuatannya setara penuh dengan Turing Machine.</p>
+        </div>
+        <div class="m-card accent-card" style="transition-delay: 0.26s;">
+          <span class="topic-tag">Topik 3 &bull; Fokus Video</span>
+          <h3>Turing Machine</h3>
+          <p>Model komputasi pita tak terbatas yang menjadi pengenal bahasa <em>Recursively Enumerable</em> sekaligus standar komputasi modern.</p>
+        </div>
+        <div class="m-card" style="transition-delay: 0.34s;">
+          <span class="topic-tag">Topik 4 &bull; Type-2 &amp; Type-3</span>
+          <h3>Context-Free &amp; Regular Grammar</h3>
+          <p>CFG (<code class="inline">A &rarr; &gamma;</code>) dikenali oleh <em>Pushdown Automata</em> untuk sintaks bahasa pemrograman; Regular Grammar dikenali oleh <em>Finite Automata</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO SECTION -->
+    <section id="video" class="video-banner m-card reveal-block">
+      <h2 class="split-title">Video Penjelasan Lisan (&lt; 15 Menit)</h2>
+      <p>Simak pembahasan lengkap mengenai definisi Turing Machine, cara kerja pita dan transisi, perbedaan bahasa <em>decidable</em> vs <em>recognizable</em>, serta konsep <em>Turing Test</em>.</p>
+      <a class="btn-video" href="https://drive.google.com/file/d/1vXlPBak3vbPECKi3x6yp5FIjIT_XK91i/view?usp=sharing" target="_blank" rel="noopener">
+        &#9654; Tonton Video Penjelasan
+      </a>
+    </section>
+
+  </main>
+
+  <footer>
+    Turing Machine &amp; Hierarki Chomsky &bull; 2026
+  </footer>
+
+  <script>
+    // 1. Pecah setiap judul menjadi kata-kata dengan jeda berurutan
+    document.querySelectorAll(".split-title").forEach((titleEl) => {
+      const words = titleEl.textContent.trim().split(/\s+/);
+      titleEl.innerHTML = words
+        .map(
+          (word, idx) =>
+            `<span class="word-wrap"><span class="word-inner" style="transition-delay: ${
+              idx * 0.065
+            }s">${word}</span></span>`
+        )
+        .join("");
+    });
+
+    // 2. Mesin Smooth Scroll murni (tanpa bergantung CDN) dengan kurva ease-in-out
+    let activeScrollRaf = null;
+    let isAutoScrolling = false;
+
+    function smoothScrollTo(targetY, duration = 1400, onProgress, onDone) {
+      if (activeScrollRaf) cancelAnimationFrame(activeScrollRaf);
+      const startY = window.scrollY;
+      const diff = targetY - startY;
+      const startTime = performance.now();
+
+      // Kurva easeInOutQuint: mulai pelan, meluncur halus, melambat lembut di akhir
+      const easeInOutQuint = (t) =>
+        t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const rawProgress = Math.min(elapsed / duration, 1);
+        const eased = easeInOutQuint(rawProgress);
+
+        window.scrollTo(0, startY + diff * eased);
+        if (onProgress) onProgress(rawProgress);
+
+        if (rawProgress < 1) {
+          activeScrollRaf = requestAnimationFrame(step);
+        } else {
+          activeScrollRaf = null;
+          if (onDone) onDone();
+        }
+      }
+
+      activeScrollRaf = requestAnimationFrame(step);
+    }
+
+    // 3. Pil hijau meluncur mulus di navbar
+    const navContainer = document.getElementById("navLinks");
+    const navPillBg = document.getElementById("navPillBg");
+    const navAnchors = Array.from(navContainer.querySelectorAll('a[href^="#"]'));
+    let currentActive = null;
+
+    function moveNavPill(link) {
+      if (!link) {
+        navPillBg.style.opacity = "0";
+        navAnchors.forEach((a) => a.classList.remove("active"));
+        currentActive = null;
+        return;
+      }
+      currentActive = link;
+      navAnchors.forEach((a) => a.classList.toggle("active", a === link));
+
+      const cRect = navContainer.getBoundingClientRect();
+      const lRect = link.getBoundingClientRect();
+      navPillBg.style.width = `${lRect.width}px`;
+      navPillBg.style.height = `${lRect.height}px`;
+      navPillBg.style.transform = `translate3d(${lRect.left - cRect.left}px, ${
+        lRect.top - cRect.top
+      }px, 0)`;
+      navPillBg.style.opacity = "1";
+    }
+
+    // 4. Klik menu navbar -> gulir halus & munculkan bagian tujuan secara smooth
+    navAnchors.forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        e.preventDefault();
+        const targetEl = document.querySelector(anchor.getAttribute("href"));
+        if (!targetEl) return;
+
+        isAutoScrolling = true;
+        moveNavPill(anchor);
+
+        // Sembunyikan dulu bagian tujuan agar muncul perlahan saat hampir sampai
+        targetEl.classList.remove("is-visible");
+        let hasRevealed = false;
+
+        const targetTop =
+          targetEl.getBoundingClientRect().top + window.scrollY - 82;
+
+        smoothScrollTo(
+          targetTop,
+          1450,
+          (progress) => {
+            if (!hasRevealed && progress >= 0.62) {
+              hasRevealed = true;
+              targetEl.classList.add("is-visible");
+            }
+          },
+          () => {
+            if (!hasRevealed) targetEl.classList.add("is-visible");
+            isAutoScrolling = false;
+          }
+        );
+      });
+    });
+
+    // 5. Munculkan tiap bagian secara halus saat di-scroll manual
+    const sections = Array.from(document.querySelectorAll(".reveal-block"));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !isAutoScrolling) {
+            entry.target.classList.add("is-visible");
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+
+    // 6. Sinkronisasi pil aktif saat scroll manual
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (isAutoScrolling) return;
+
+        if (window.scrollY < window.innerHeight * 0.45) {
+          moveNavPill(null);
+          return;
+        }
+
+        const midScreen = window.innerHeight * 0.45;
+        for (const anchor of navAnchors) {
+          const sec = document.querySelector(anchor.getAttribute("href"));
+          if (!sec) continue;
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= midScreen && rect.bottom >= midScreen) {
+            if (currentActive !== anchor) moveNavPill(anchor);
+            break;
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", () => {
+      if (currentActive) moveNavPill(currentActive);
+    });
+  </script>
+</body>
+</html>
